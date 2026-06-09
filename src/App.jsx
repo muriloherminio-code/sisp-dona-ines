@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo } from "react";
 import {
-  collection, addDoc, updateDoc, doc, onSnapshot, orderBy, query
+  collection, addDoc, updateDoc, doc, onSnapshot
 } from "firebase/firestore";
 import { db } from "./firebase";
 import {
@@ -515,8 +515,7 @@ export default function App() {
 
   // Escuta em tempo real o Firestore
   useEffect(()=>{
-    const q = query(collection(db,"pedidos"),orderBy("createdAt","desc"));
-    const unsub = onSnapshot(q,(snap)=>{
+    const unsub = onSnapshot(collection(db,"pedidos"),(snap)=>{
       setRequests(snap.docs.map(d=>({id:d.id,...d.data()})));
       setLoading(false);
     },(err)=>{ console.error(err); setLoading(false); });
