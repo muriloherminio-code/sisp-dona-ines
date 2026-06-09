@@ -514,13 +514,19 @@ export default function App() {
   const [loading,setLoading]=useState(true);
 
   // Escuta em tempo real o Firestore
-  useEffect(()=>{
-    const unsub = onSnapshot(collection(db,"pedidos"),(snap)=>{
-      setRequests(snap.docs.map(d=>({id:d.id,...d.data()})));
-      setLoading(false);
-    },(err)=>{ console.error(err); setLoading(false); });
-    return unsub;
-  },[]);
+useEffect(()=>{
+  const timeout = setTimeout(()=>setLoading(false), 5000);
+  const unsub = onSnapshot(collection(db,"pedidos"),(snap)=>{
+    clearTimeout(timeout);
+    setRequests(snap.docs.map(d=>({id:d.id,...d.data()})));
+    setLoading(false);
+  },(err)=>{
+    clearTimeout(timeout);
+    console.error(err);
+    setLoading(false);
+  });
+  return ()=>{ unsub(); clearTimeout(timeout); };
+},[]);
 
   const addReq = async (req) => {
     await addDoc(collection(db,"pedidos"),{
